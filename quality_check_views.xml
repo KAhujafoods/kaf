@@ -1,0 +1,50 @@
+
+
+from odoo import models, fields,api
+
+class PurchaseOrder(models.Model):
+    _inherit = 'purchase.order'
+
+    po_type = fields.Selection([
+        ('regular', 'Regular PO'),
+        ('sample', 'Vendor Sample '),
+    ], string='PO Type',default=False)
+
+    sampling_type = fields.Selection([
+        ('internal', 'Internal Specification'),
+        ('supplier', 'Supplier Specification'),
+        ('sample', 'Sample Specification'),
+    ], string='Sampling Type')
+
+    
+    priority = fields.Selection(
+        selection_add=[
+            ('2', 'Very Urgent'),
+        ],
+        ondelete={'2': 'set default'}
+    )
+
+    @api.model
+    def default_get(self, fields_list):
+        res = super().default_get(fields_list)
+        res['po_type'] = False   # force empty
+        return res
+
+    @api.onchange('po_type', 'company_id')
+    def _onchange_po_type_set_lab_picking(self):
+        for rec in self:
+            if rec.po_type == 'sample' and rec.company_id:
+                lab_picking_type = self.env['stock.picking.type'].search([
+                    ('name', 'ilike', 'Lab'),
+                    ('company_id', '=', rec.company_id.id)
+                ], limit=1)
+
+                if lab_picking_type:
+                    rec.picking_type_id = lab_picking_type.id
+
+
+
+
+
+
+

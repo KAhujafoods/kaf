@@ -1,0 +1,26 @@
+{
+    'name': 'CRM Customization',
+    'version': '1.0',
+    'summary': 'Adds a "New Quotation" button in CRM form view (visible only in Quotation and Sample Sent stages).',
+    'description': """
+CRM Customization
+========================
+This module adds a "New Quotation" button in the CRM opportunity form view.
+The button is visible only when the stage is 'Quotation' or 'Sample Sent'.
+Clicking the button opens a new Quotation (Sale Order) form with the
+partner and opportunity prefilled.
+    """,
+    'category': 'CRM',
+    'author': 'GBS',
+    'depends': ['crm', 'sale_management'],
+    'data': [
+        "security/ir.model.access.csv",
+        "views/crm_lead_custom.xml",
+        "views/crm_lead_product.xml",
+        "views/sample_sent.xml",
+        "views/quality_check.xml",
+    ],
+    'installable': True,
+    'application': False,
+    'license': 'LGPL-3',
+}

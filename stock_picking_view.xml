@@ -1,0 +1,78 @@
+from odoo import models, fields, api
+
+class QualityCheck(models.Model):
+    _inherit = 'quality.check'
+
+    product_qty = fields.Float(
+        string='Quantity',
+        compute='_compute_product_qty',
+        store=True
+    )
+
+    @api.depends(
+        'product_id',
+        'picking_id',
+        'picking_id.state',
+        'picking_id.move_ids.product_uom_qty',
+        'picking_id.move_line_ids.qty_done'
+    )
+    def _compute_product_qty(self):
+        for check in self:
+            qty = 0.0
+            if check.picking_id and check.product_id:
+                picking = check.picking_id
+
+                # Delivery validated → take qty_done
+                if picking.state == 'done':
+                    move_lines = picking.move_line_ids.filtered(
+                        lambda l: l.product_id == check.product_id
+                    )
+                    qty = sum(move_lines.mapped('qty_done'))
+
+                # Draft / Waiting / Ready → take planned quantity
+                else:
+                    moves = picking.move_ids.filtered(
+                        lambda m: m.product_id == check.product_id
+                    )
+                    qty = sum(moves.mapped('product_uom_qty'))
+
+            check.product_qty = qty
+
+class QualityCheck(models.Model):
+
+    _inherit = 'quality.check'
+ 
+    def write(self, vals):
+
+        # Sampling logic (if already added, keep it)
+
+        if 'x_studio_sampling' in vals and vals.get('x_studio_sampling'):
+
+            vals['x_studio_sampling_date_time'] = fields.Datetime.now()
+ 
+        # Analysis logic
+
+        if 'x_studio_analysis' in vals and vals.get('x_studio_analysis'):
+
+            vals['x_studio_analysis_date_time'] = fields.Datetime.now()
+ 
+        return super().write(vals)
+ 
+    # @api.model
+
+    # def create(self, vals):
+
+    #     # Sampling logic
+
+    #     if vals.get('x_studio_sampling'):
+
+    #         vals['x_studio_sampling_date_time'] = fields.Datetime.now()
+ 
+    #     # Analysis logic
+
+    #     if vals.get('x_studio_analysis'):
+
+    #         vals['x_studio_analysis_date_time'] = fields.Datetime.now()
+ 
+    #     return super().create(vals)
+ 
